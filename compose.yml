@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lab5_pg
+    environment:
+      POSTGRES_USER: stud
+      POSTGRES_PASSWORD: stud
+      POSTGRES_DB: students
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_data_lab5:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: lab5_api
+    depends_on:
+      - db
+    env_file:
+      - .env
+    ports:
+      - "3001:3000"
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: lab5_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - db
+    ports:
+      - "5051:80"
+
+volumes:
+  pg_data_lab5:

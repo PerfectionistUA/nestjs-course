@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lab5_pg
+    environment:
+      POSTGRES_USER: stud
+      POSTGRES_PASSWORD: stud
+      POSTGRES_DB: students
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_data_lab5:/var/lib/postgresql/data
+
+  migrate:
+    build: .
+    container_name: lab5_migrate
+    depends_on:
+      - db
+    env_file:
+      - .env
+    command: sh -c "node -r ts-node/register ./node_modules/typeorm/cli.js migration:run -d src/config/data-source.ts"
+
+volumes:
+  pg_data_lab5:
